@@ -12,6 +12,7 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 from rag.config import settings
 from rag.core.exceptions import EmbeddingError
 from rag.core.logging import get_logger
+from rag.embed._http import post_embeddings
 from rag.embed.base import Embedder
 
 log = get_logger("rag.embed.qwen")
@@ -46,10 +47,11 @@ class QwenEmbedder(Embedder):
     )
     async def embed(self, texts: list[str]) -> list[list[float]]:
         """POST a batch to DashScope's OpenAI-compatible /embeddings endpoint."""
-        # TODO(phase-ingestion): implement the real HTTP call + response parsing.
-        # Endpoint: POST {base_url}/embeddings
-        # Body: {"model": self._model, "input": texts, "dimensions": self._dim,
-        #        "encoding_format": "float"}
-        # Parse data[*].embedding; raise EmbeddingError on non-200.
         log.info("qwen.embed", n_texts=len(texts), model=self._model)
-        raise NotImplementedError("Phase 1: wire DashScope /embeddings HTTP call")
+        return await post_embeddings(
+            base_url=self._base_url,
+            headers=self._headers,
+            model=self._model,
+            texts=texts,
+            dimension=self._dim,
+        )

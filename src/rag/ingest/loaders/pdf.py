@@ -7,6 +7,8 @@ later accept a pluggable extraction backend (pdfplumber/unstructured/OCR).
 
 from __future__ import annotations
 
+import io
+
 from rag.core.logging import get_logger
 from rag.ingest.loaders.base import DocumentLoader, ParsedSection
 
@@ -17,12 +19,26 @@ class PdfLoader(DocumentLoader):
     """Extract text page-by-page from a PDF."""
 
     def load(self, source: bytes | str) -> list[ParsedSection]:
-        """TODO(phase-ingestion):
-        1. If source is str, treat as a file path; else raw bytes.
-        2. Iterate pages with pypdf.PdfReader, extract page.extract_text().
-        3. Optionally detect headings via font-size heuristics or a layout
-           lib (pdfplumber). Tables → TODO (table-aware chunking).
-        4. Skip empty pages.
-        """
-        log.info("pdf.load", source_type=type(source).__name__)
-        raise NotImplementedError("Phase 1: pypdf page extraction")
+        from pypdf import PdfReader
+
+        # str → file path; bytes → in-memory document.
+        reader = PdfReader(source) if isinstance(source, str) else PdfReader(io.BytesIO(source))
+
+        sections: list[ParsedSection] = []
+        for page_num, page in enumerate(reader.pages, start=1):
+            try:
+                text = page.extract_text() or ""
+            except Exception:
+                log.warning("pdf.page_failed", page=page_num)
+                text = ""
+            text = text.strip()
+            if text:
+                sections.append(ParsedSection(text=text, page=page_num))
+
+        log.info(
+            "pdf.load",
+            sections=len(sections),
+            pages=len(reader.pages),
+            source_type=type(source).__name__,
+        )
+        return sections

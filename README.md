@@ -4,8 +4,10 @@ Retrieval-Augmented Generation over mixed enterprise data (HR policies, internal
 docs, runbooks) with hybrid retrieval, automated evaluation, and a user
 feedback loop.
 
-> **Status:** Phase 0 — foundation. The architecture and build/migration/CI
-> pipeline are in place; feature paths are stubbed and land in Phases 1–5.
+> **Status:** Phases 0–3 complete (foundation, ingestion, retrieval+synthesis,
+> evaluation). The eval harness is live with a CI recall gate over a seeded
+> golden set; the feedback loop (Phase 4) and polish (Phase 5) remain. Run
+> `make eval` for a 2-minute, zero-setup demo (no DB or API keys required).
 
 ## Highlights
 
@@ -61,8 +63,9 @@ make worker   # Celery worker
 make check        # lint + typecheck + unit tests  (CI parity)
 make test         # unit tests only
 make test-integration   # needs `make docker-up`
-make eval        # golden-set eval (no-op until Phase 3 seeds the set)
-make eval-judge  # ...plus LLM-as-judge axes
+make eval        # golden-set eval + recall gate (deterministic, no DB/keys)
+make eval-live   # ...against real pgvector (needs DB + embedding key)
+make eval-judge  # ...plus LLM-as-judge axes (needs OpenRouter key)
 make migrate-new m="describe change"   # autogenerate a migration
 make docker-up / docker-down
 make clean
@@ -105,9 +108,9 @@ for every knob.
 ## Roadmap
 
 - **Phase 0 — Foundation** ✅ README, deps, compose, migrations, CI, health.
-- **Phase 1 — Ingestion** loaders, chunker, embedders, pgvector store, document routes.
-- **Phase 2 — Retrieval & synthesis** ACL SQL, `POST /query`, citations, `GET /query/{id}`.
-- **Phase 3 — Evaluation** metrics, golden set, runner, judges, CI recall gate.
+- **Phase 1 — Ingestion** ✅ loaders, chunker, embedders, pgvector store, document routes.
+- **Phase 2 — Retrieval & synthesis** ✅ ACL SQL, `POST /query`, citations, `GET /query/{id}`.
+- **Phase 3 — Evaluation** ✅ metrics, golden set, runner, judges, CI recall gate.
 - **Phase 4 — Feedback loop** store, `POST /feedback`, nightly mining.
 - **Phase 5 — Polish** hardening, Dockerfile, `v0.1.0`.
 

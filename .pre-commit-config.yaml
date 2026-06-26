@@ -1,0 +1,37 @@
+# Pre-commit hooks — run `pre-commit install` once after cloning.
+# Enforces lint/format (Ruff), type sanity, and Conventional Commits.
+minimum_pre_commit_version: "3.7.0"
+default_stages: [pre-commit]
+
+repos:
+  # ── Basic hygiene ──
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-json
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key            # block accidental secret commits
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+  # ── Lint + format (Ruff) ──
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.5.6
+    hooks:
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      - id: ruff-format
+
+  # ── Conventional Commits enforcement on commit messages ──
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v3.4.0
+    hooks:
+      - id: conventional-commit
+        stages: [commit-msg]

@@ -1,0 +1,41 @@
+# Local development dependencies only.
+# Run: `docker compose up -d` to start Postgres + Redis.
+# The FastAPI app and Celery worker run on the host (`make dev` / `make worker`).
+#
+# Postgres uses the pgvector image so dense vector storage + HNSW indexing and
+# tsvector BM25 (hybrid search) are available out of the box — see ADR 0003.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag-postgres
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    ports:
+      - "5432:5432"
+    volumes:
+      - rag_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: rag-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - rag_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  rag_pgdata:
+  rag_redisdata:

@@ -1,0 +1,98 @@
+# ─────────────────────────────────────────────────────────────
+# Production-Grade RAG System — .gitignore
+# Never commit secrets (.env), data, or build artifacts.
+# ─────────────────────────────────────────────────────────────
+
+# ── Secrets & local config ────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+.claude/
+
+# ── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ── Virtual environments ─────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# ── Testing & coverage ───────────────────────────────────────
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+htmlcov/
+
+# ── Project data (never commit ingested documents/eval data) ─
+data/*
+!data/.gitkeep
+data/ingested/
+data/eval/golden/*.json
+!data/eval/golden/.gitkeep
+*.db
+*.sqlite3
+
+# ── Celery ────────────────────────────────────────────────────
+celerybeat-schedule
+celerybeat.pid
+
+# ── Notebooks ─────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── IDEs & editors ────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── OS ────────────────────────────────────────────────────────
+.DS_Store
+ehthumbs.db
+Desktop.ini
+
+# ── Docker / runtime ─────────────────────────────────────────
+docker-compose.override.yml
+
+# ── Docs build ────────────────────────────────────────────────
+site/
+_build/

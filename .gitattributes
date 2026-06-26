@@ -1,0 +1,28 @@
+# Normalize line endings — Windows checkout uses CRLF, commits store LF.
+* text=auto eol=lf
+
+# Explicit text
+*.py     text eol=lf
+*.md     text eol=lf
+*.yml    text eol=lf
+*.yaml   text eol=lf
+*.toml   text eol=lf
+*.json   text eol=lf
+*.sh     text eol=lf
+*.cfg    text eol=lf
+*.ini    text eol=lf
+.env.example text eol=lf
+Dockerfile   text eol=lf
+
+# Binary
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.docx  binary
+*.xlsx  binary
+*.pptx  binary
+*.zip   binary

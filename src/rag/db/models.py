@@ -11,6 +11,7 @@ external vector DB and no metadata-filter layer (see ADR 0003).
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Any
 from uuid import UUID, uuid4
 
 from pgvector.sqlalchemy import Vector
@@ -25,7 +26,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import ARRAY as PG_ARRAY
-from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -109,7 +110,10 @@ class Query(Base):
     id: Mapped[UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid4)
     user_id: Mapped[str] = mapped_column(String(256), nullable=False)
     question: Mapped[str] = mapped_column(Text, nullable=False)
-    retrieved_chunk_ids: Mapped[list[str]] = mapped_column(PG_ARRAY(String), default=list)
+    # Full retrieved payload (chunk_id, document_id, text, score, source_uri,
+    # ordinal) so GET /query/{id} can replay exactly what was shown, incl. the
+    # feedback loop. JSONB; default empty array.
+    retrieved: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
     answer: Mapped[str | None] = mapped_column(Text)
     latency_ms: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(

@@ -162,25 +162,25 @@ def _pg_compile(clause) -> str:
 
 def test_acl_clause_admin_is_unrestricted() -> None:
     from rag.core.security import Caller
-    from rag.retrieve.store import _acl_clause
+    from rag.retrieve.filters import acl_clause
 
-    clause = _acl_clause(Caller(user_id="admin", acl_tags=("all",)))
+    clause = acl_clause(Caller(user_id="admin", acl_tags=("all",)))
     assert _pg_compile(clause).lower() == "true"
 
 
 def test_acl_clause_no_tags_denies_all() -> None:
     from rag.core.security import Caller
-    from rag.retrieve.store import _acl_clause
+    from rag.retrieve.filters import acl_clause
 
-    clause = _acl_clause(Caller(user_id="nobody", acl_tags=()))
+    clause = acl_clause(Caller(user_id="nobody", acl_tags=()))
     assert _pg_compile(clause).lower() == "false"
 
 
 def test_acl_clause_overlap() -> None:
     from rag.core.security import Caller
-    from rag.retrieve.store import _acl_clause
+    from rag.retrieve.filters import acl_clause
 
-    clause = _acl_clause(Caller(user_id="u", acl_tags=("hr", "it")))
+    clause = acl_clause(Caller(user_id="u", acl_tags=("hr", "it")))
     compiled = _pg_compile(clause)
     assert "&&" in compiled
     assert "hr" in compiled

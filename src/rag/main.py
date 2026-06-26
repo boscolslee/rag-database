@@ -14,11 +14,12 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
-from rag.api.routes import documents, feedback, health, query
+from rag.api.routes import demo, documents, feedback, health, query
 from rag.config import settings
 from rag.core.compat import ensure_compat_event_loop
 from rag.core.exceptions import RagError
@@ -86,6 +87,15 @@ def _register_routes(app: FastAPI) -> None:
     api.include_router(documents.router, prefix="/documents", tags=["documents"])
     api.include_router(query.router, prefix="/query", tags=["query"])
     api.include_router(feedback.router, prefix="/feedback", tags=["feedback"])
+    api.include_router(demo.router, tags=["demo"])
+
+    # Demo UI — a single self-contained page. Mounted last so it never shadows
+    # the API routes above. (Only matches the exact "/" path.)
+    index = Path(__file__).parent / "api" / "static" / "index.html"
+
+    @app.get("/", include_in_schema=False)
+    async def demo_ui() -> FileResponse:
+        return FileResponse(index)
 
 
 # ASGI app — uvicorn imports this attribute directly.

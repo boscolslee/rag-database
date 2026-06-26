@@ -28,7 +28,7 @@ install:  ## Create venv and install dev dependencies
 	$(PY) -m pre_commit install
 	@echo "✓ Installed. Copy .env.example -> .env and fill in keys."
 
-dev:  ## Run FastAPI dev server (hot reload)
+dev:  ## Run FastAPI dev server (hot reload) + demo UI at http://localhost:8000/
 	$(PY) -m uvicorn rag.main:app --reload --host 0.0.0.0 --port 8000
 
 worker:  ## Run Celery ingestion worker

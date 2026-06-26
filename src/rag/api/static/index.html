@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RAG System — Demo</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1e222b;
+      --border: #2a2f3a;
+      --text: #e6e8eb;
+      --muted: #9aa3b2;
+      --accent: #4f9cf9;
+      --accent-2: #6ee7b7;
+      --warn: #f0c674;
+      --danger: #f87171;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 18px 28px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #14171e, var(--bg));
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    header .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    main {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .tabs { display: flex; gap: 8px; margin-bottom: 4px; }
+    .tab {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel); color: var(--muted); cursor: pointer; font-size: 13px;
+    }
+    .tab.active { background: var(--panel-2); color: var(--text); border-color: #3a4150; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+    textarea, input[type=text] {
+      width: 100%; background: var(--panel-2); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-size: 14px; font-family: inherit; resize: vertical;
+    }
+    textarea:focus, input[type=text]:focus { outline: none; border-color: var(--accent); }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+    button {
+      background: var(--accent); color: #fff; border: none; border-radius: 8px;
+      padding: 9px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:disabled { opacity: .5; cursor: default; }
+    button.ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; cursor: pointer;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .seg button { background: var(--panel-2); color: var(--muted); border-radius: 0; }
+    .seg button.active { background: var(--accent); color: #fff; }
+    label.field { font-size: 12px; color: var(--muted); }
+    .banner {
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-top: 12px;
+      background: rgba(240,198,116,.12); border: 1px solid rgba(240,198,116,.4); color: var(--warn);
+    }
+    .answer {
+      background: var(--panel-2); border: 1px solid var(--border); border-left: 3px solid var(--accent-2);
+      border-radius: 8px; padding: 14px; margin-top: 14px; white-space: pre-wrap;
+    }
+    .answer .label { color: var(--accent-2); font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; }
+    .chunk {
+      display: grid; grid-template-columns: 30px 1fr; gap: 10px; margin-top: 12px;
+      padding: 12px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+    }
+    .chunk .rank { color: var(--accent); font-weight: 700; font-family: ui-monospace, monospace; }
+    .chunk .meta { color: var(--muted); font-size: 11px; margin-top: 6px; font-family: ui-monospace, monospace; }
+    .chunk .text { font-size: 13px; }
+    .bar { height: 5px; background: var(--border); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--accent); }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-top: 6px; }
+    .metric { background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+    .metric .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .metric .v { font-size: 20px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+    .metric .v.pass { color: var(--accent-2); }
+    .metric .v.fail { color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    td { font-family: ui-monospace, monospace; }
+    .muted { color: var(--muted); }
+    .hidden { display: none; }
+    .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff6; border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Production-Grade RAG System</h1>
+    <div class="sub">Hybrid retrieval · grounded synthesis · automated evaluation — local demo (fixture retriever, no DB/keys)</div>
+  </header>
+
+  <main>
+    <div class="tabs">
+      <button class="tab active" data-tab="ask">Ask</button>
+      <button class="tab" data-tab="eval">Evaluation</button>
+    </div>
+
+    <!-- ASK -->
+    <section class="panel" id="tab-ask">
+      <h2>Ask the knowledge base</h2>
+      <textarea id="question" rows="2" placeholder="e.g. What is the remote work policy?"></textarea>
+      <div class="row">
+        <div class="seg" id="mode">
+          <button data-mode="qa" class="active">QA (answer)</button>
+          <button data-mode="search">Search (chunks)</button>
+        </div>
+        <label class="field">top-k: <input id="topk" type="number" min="1" max="50" value="5" style="width:60px;padding:6px"/></label>
+        <button id="ask-btn" onclick="ask()">Ask</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="ask-status" class="muted" style="margin-top:10px;font-size:12px"></div>
+      <div id="ask-results"></div>
+    </section>
+
+    <!-- EVAL -->
+    <section class="panel hidden" id="tab-eval">
+      <h2>Automated evaluation</h2>
+      <div class="muted" style="font-size:13px">Runs the golden-set fixture eval and enforces the recall gate (recall@<span id="k-label"></span> ≥ threshold).</div>
+      <div class="row">
+        <button onclick="runEval()">Run eval</button>
+        <button class="ghost" onclick="loadLatest()">Load latest report</button>
+      </div>
+      <div id="eval-status" class="muted" style="margin-top:10px;font-size:12px"></div>
+      <div id="eval-results"></div>
+    </section>
+  </main>
+
+<script>
+const SAMPLES = [
+  "What is the remote work policy?",
+  "How many days of paid leave do employees get per year?",
+  "How do I report a security incident?",
+  "What is the password policy?",
+  "How are work expenses reimbursed?",
+  "Are public holidays paid and how many are there?",
+];
+const $ = (id) => document.getElementById(id);
+
+// Tabs
+document.querySelectorAll(".tab").forEach((t) =>
+  t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
+    t.classList.add("active");
+    $("tab-ask").classList.toggle("hidden", t.dataset.tab !== "ask");
+    $("tab-eval").classList.toggle("hidden", t.dataset.tab !== "eval");
+  })
+);
+// Mode segment
+document.querySelectorAll("#mode button").forEach((b) =>
+  b.addEventListener("click", () => {
+    document.querySelectorAll("#mode button").forEach((x) => x.classList.remove("active"));
+    b.classList.add("active");
+  })
+);
+// Eval tab: show recall@k value
+$("k-label").textContent = "5";
+
+// Sample chips
+SAMPLES.forEach((q) => {
+  const c = document.createElement("span");
+  c.className = "chip";
+  c.textContent = q;
+  c.onclick = () => { $("question").value = q; ask(); };
+  $("chips").appendChild(c);
+});
+
+async function ask() {
+  const question = $("question").value.trim();
+  if (!question) return;
+  const mode = document.querySelector("#mode button.active").dataset.mode;
+  const top_k = parseInt($("topk").value, 10) || 5;
+  $("ask-btn").disabled = true;
+  $("ask-status").innerHTML = '<span class="spinner"></span> Retrieving…';
+  $("ask-results").innerHTML = "";
+  try {
+    const r = await fetch("/demo/query", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ question, mode, top_k }),
+    });
+    const data = await r.json();
+    renderAsk(data, mode);
+    $("ask-status").textContent = `${data.retrieved.length} chunks · ${data.latency_ms} ms` +
+      (data.synthesized ? " · synthesized" : (mode === "qa" ? " · retrieval-only" : ""));
+  } catch (e) {
+    $("ask-status").innerHTML = '<span style="color:var(--danger)">Error: ' + e + "</span>";
+  } finally {
+    $("ask-btn").disabled = false;
+  }
+}
+
+function renderAsk(data, mode) {
+  let html = "";
+  if (data.answer) {
+    html += `<div class="answer"><span class="label">Answer</span>${escapeHtml(data.answer)}</div>`;
+  } else if (mode === "qa") {
+    html += `<div class="banner">No synthesized answer — set <code>OPENROUTER_API_KEY</code> in <code>.env</code> to enable grounded answers. Showing retrieved context below.</div>`;
+  }
+  if (data.retrieved.length) {
+    html += `<div class="muted" style="margin-top:16px;font-size:12px">RETRIEVED CHUNKS</div>`;
+    const max = Math.max(...data.retrieved.map((c) => c.score));
+    data.retrieved.forEach((c, i) => {
+      const pct = max > 0 ? Math.round((c.score / max) * 100) : 0;
+      html += `<div class="chunk">
+        <div class="rank">[${i + 1}]</div>
+        <div>
+          <div class="text">${escapeHtml(c.text)}</div>
+          <div class="bar"><i style="width:${pct}%"></i></div>
+          <div class="meta">${escapeHtml(c.chunk_id)} · ${escapeHtml(c.source_uri)} · score ${c.score.toFixed(4)} · ordinal ${c.ordinal}</div>
+        </div>
+      </div>`;
+    });
+  }
+  $("ask-results").innerHTML = html;
+}
+
+async function runEval() {
+  $("eval-status").innerHTML = '<span class="spinner"></span> Running eval…';
+  $("eval-results").innerHTML = "";
+  try {
+    const r = await fetch("/demo/eval/run", { method: "POST" });
+    const data = await r.json();
+    renderEval(data, "run");
+    $("eval-status").textContent = data.passed ? "Gate PASSED" : "Gate FAILED";
+  } catch (e) {
+    $("eval-status").innerHTML = '<span style="color:var(--danger)">Error: ' + e + "</span>";
+  }
+}
+
+async function loadLatest() {
+  $("eval-status").innerHTML = '<span class="spinner"></span> Loading…';
+  try {
+    const r = await fetch("/demo/eval/latest");
+    const data = await r.json();
+    if (!data.available) {
+      $("eval-results").innerHTML = "";
+      $("eval-status").textContent = "No report yet — click “Run eval”.";
+      return;
+    }
+    renderEval(data, "latest");
+    $("eval-status").textContent = "Latest report loaded.";
+  } catch (e) {
+    $("eval-status").innerHTML = '<span style="color:var(--danger)">Error: ' + e + "</span>";
+  }
+}
+
+function renderEval(data, kind) {
+  const verdict = kind === "run" ? (data.passed ? "PASS" : "FAIL") : null;
+  let html = `<div class="metrics">
+    <div class="metric"><div class="k">recall@k</div><div class="v">${fmt(data.recall_at_k)}</div></div>
+    <div class="metric"><div class="k">MRR</div><div class="v">${fmt(data.mrr)}</div></div>
+    <div class="metric"><div class="k">NDCG</div><div class="v">${fmt(data.ndcg)}</div></div>
+    <div class="metric"><div class="k">answer F1</div><div class="v">${data.answer_exactness == null ? "—" : fmt(data.answer_exactness)}</div></div>
+    <div class="metric"><div class="k">items</div><div class="v">${data.n_items ?? 0}</div></div>
+    ${verdict ? `<div class="metric"><div class="k">gate</div><div class="v ${data.passed ? "pass" : "fail"}">${verdict}</div></div>` : ""}
+  </div>`;
+  if (data.items && data.items.length) {
+    html += `<table><thead><tr><th>id</th><th>recall</th><th>mrr</th><th>ndcg</th></tr></thead><tbody>`;
+    data.items.forEach((it) => {
+      html += `<tr><td>${escapeHtml(it.id)}</td><td>${fmt(it.recall_at_k)}</td><td>${fmt(it.reciprocal_rank)}</td><td>${fmt(it.ndcg)}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+  }
+  if (data.report_path) {
+    html += `<div class="meta" style="margin-top:12px">report: ${escapeHtml(data.report_path)}</div>`;
+  }
+  $("eval-results").innerHTML = html;
+}
+
+function fmt(x) { return (x == null ? "—" : Number(x).toFixed(3)); }
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c])); }
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev worker test lint format typecheck check \
-        eval eval-judge migrate docker-up docker-down clean
+        eval eval-live eval-judge migrate docker-up docker-down clean
 
 PYTHON ?= python
 VENV   ?= .venv
@@ -61,10 +61,13 @@ typecheck:  ## Type-check with mypy
 
 check: lint typecheck test  ## Run lint + typecheck + unit tests (CI parity)
 
-eval:  ## Run golden-set eval (deterministic retrieval + answer metrics)
+eval:  ## Run golden-set eval — fixture retriever, no DB/keys (CI recall gate)
 	$(PY) scripts/run_eval.py --mode golden $(ARGS)
 
-eval-judge:  ## Run golden + LLM-as-judge eval
+eval-live:  ## Run golden-set eval — real pgvector retriever (needs DB + key)
+	$(PY) scripts/run_eval.py --mode golden --live $(ARGS)
+
+eval-judge:  ## Run golden + LLM-as-judge eval (needs OpenRouter key)
 	$(PY) scripts/run_eval.py --mode judge $(ARGS)
 
 docker-up:  ## Start Postgres + Redis via docker-compose

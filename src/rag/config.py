@@ -96,6 +96,13 @@ class Settings(BaseSettings):
     eval_judge_model: str = "qwen/qwen-2.5-72b-instruct"
     eval_golden_path: str = "data/eval/golden/golden.jsonl"
     eval_report_dir: str = "data/eval/reports"
+    # Deterministic in-memory corpus + retriever for the CI recall gate (no DB,
+    # no embedding keys). `make eval` defaults to this; `--live` hits pgvector.
+    eval_fixture_corpus_path: str = "data/eval/golden/corpus.jsonl"
+    # Recall gate: fail `scripts/run_eval.py` when recall@eval_recall_k over the
+    # golden set drops below this threshold.
+    eval_recall_k: int = 5
+    eval_recall_threshold: float = 0.7
 
     # ── Access control (local-dev stub) ──
     dev_user_id: str = "dev@local"

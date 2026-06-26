@@ -59,12 +59,18 @@ coverage.xml
 .mypy_cache/
 htmlcov/
 
-# ── Project data (never commit ingested documents/eval data) ─
+# ── Project data ─────────────────────────────────────────────
+# Ignore everything under data/ EXCEPT the eval golden seed set, which is
+# committed so the CI recall gate can run (no DB/keys needed). Generated
+# reports and ingested documents stay ignored.
 data/*
 !data/.gitkeep
-data/ingested/
-data/eval/golden/*.json
+!data/eval/
+data/eval/*
+!data/eval/golden/
 !data/eval/golden/.gitkeep
+!data/eval/golden/*.json
+!data/eval/golden/*.jsonl
 *.db
 *.sqlite3
 

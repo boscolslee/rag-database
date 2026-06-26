@@ -74,7 +74,7 @@ jobs:
         run: pytest -m "unit"
 
   eval:
-    name: golden-set eval (no-op until Phase 3)
+    name: golden-set eval (recall gate)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -90,7 +90,8 @@ jobs:
           python -m pip install -U pip wheel
           pip install -e ".[dev]"
 
-      # Phase 0: run_eval.py exits 0 when no golden set is seeded yet.
-      # The recall gate is enforced from Phase 3 onward.
-      - name: Run eval (skipped if no golden set)
+      # Phase 3: runs the deterministic in-memory fixture retriever over the
+      # seeded golden set (no Postgres / no embedding keys needed) and fails
+      # the build when recall@EVAL_RECALL_K drops below EVAL_RECALL_THRESHOLD.
+      - name: Run golden-set eval (recall gate)
         run: python scripts/run_eval.py --mode golden

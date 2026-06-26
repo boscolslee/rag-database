@@ -6,18 +6,35 @@ Two tiers:
       via a separate LLM-as-judge model.
 """
 
+from rag.eval.backends import (
+    Answerer,
+    FixtureRetriever,
+    LlmAnswerer,
+    NoneAnswerer,
+    PgRetriever,
+    Retriever,
+    format_context,
+)
 from rag.eval.golden import GoldenItem, load_golden
 from rag.eval.judges import JudgeReport, JudgeVerdict, judge_answer
 from rag.eval.metrics import RetrievalMetrics
 from rag.eval.report import write_report
-from rag.eval.runner import EvalResult, run_eval, run_eval_sync
+from rag.eval.runner import EvalResult, ItemResult, run_eval, run_eval_sync
 
 __all__ = [
+    "Answerer",
+    "EvalResult",
+    "FixtureRetriever",
     "GoldenItem",
+    "ItemResult",
     "JudgeReport",
     "JudgeVerdict",
+    "LlmAnswerer",
+    "NoneAnswerer",
+    "PgRetriever",
+    "Retriever",
     "RetrievalMetrics",
-    "EvalResult",
+    "format_context",
     "judge_answer",
     "load_golden",
     "run_eval",

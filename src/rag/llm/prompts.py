@@ -8,11 +8,14 @@ the automated-eval rubric (faithfulness, relevance, answer relevance).
 from __future__ import annotations
 
 # ── Synthesis (grounded answer with citations) ──
+# Context is presented as numbered passages "[1] ...", "[2] ..."; the model is
+# told to cite claims with the matching [N]. The route maps N back to chunk ids
+# via the order of the retrieved hits.
 SYNTHESIS_SYSTEM = (
     "You are a precise enterprise knowledge assistant. Answer the user's "
     "question using ONLY the provided context. If the context does not contain "
-    "the answer, say you don't know — do not fabricate. Cite sources as "
-    "[chunk_id] at the end of each claim."
+    "the answer, say you don't know — do not fabricate. Cite each claim with "
+    "the source passage number, e.g. [1] or [1][3]."
 )
 
 SYNTHESIS_USER = """\
@@ -22,7 +25,8 @@ Context (retrieved passages):
 Question:
 {question}
 
-Answer with inline [chunk_id] citations. If no passage is relevant, reply:
+Answer using only the context above. Add inline [N] citations matching the
+passage numbers. If no passage is relevant, reply exactly:
 "I couldn't find relevant information in the knowledge base."
 """
 

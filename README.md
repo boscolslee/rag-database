@@ -9,6 +9,57 @@ feedback loop.
 > golden set; the feedback loop (Phase 4) and polish (Phase 5) remain. Run
 > `make eval` for a 2-minute, zero-setup demo (no DB or API keys required).
 
+## Try the eval — zero setup (2 minutes)
+
+The fastest way to see the system working. No Postgres, no API keys — just
+Python. It runs a deterministic in-memory retriever over a seeded golden set and
+**fails the build if recall drops below the threshold**.
+
+```bash
+# 1. Install (one time)
+python -m venv .venv
+.venv/Scripts/python -m pip install -U pip          # macOS/Linux: .venv/bin/python
+.venv/Scripts/pip install -e ".[dev]"
+
+# 2. Run the eval + recall gate
+.venv/Scripts/python scripts/run_eval.py --mode golden     # or: make eval
+```
+
+Expected output:
+
+```
+[eval] mode=golden n_items=10 recall@k=1.000 mrr=0.950 ndcg=0.963
+[eval] report: data/eval/reports/eval-golden-<ts>/report.md
+[eval] recall@5=1.000 threshold=0.70 -> PASS
+```
+
+- `recall@k=1.000` — every expected document was found in the top results.
+- `mrr=0.950` / `ndcg=0.963` — ranking quality (1.0 = perfect).
+- `recall@5 … -> PASS` — the gate passed; the script exits `0` (exits `1` on
+  regression, so CI fails).
+
+Open the report at `data/eval/reports/eval-golden-<ts>/report.md` for a
+per-question breakdown. The questions/answers live in
+[`data/eval/golden/golden.jsonl`](data/eval/golden/golden.jsonl); the searchable
+documents in [`data/eval/golden/corpus.jsonl`](data/eval/golden/corpus.jsonl).
+
+**Prove the gate catches regressions:**
+
+```bash
+.venv/Scripts/python scripts/run_eval.py --mode golden --threshold 1.01
+# -> recall@5=1.000 threshold=1.01 -> FAIL   (exits 1)
+```
+
+**Go deeper (need keys/infra):**
+
+```bash
+make eval-judge   # + 3-axis LLM-as-judge (needs OPENROUTER_API_KEY, no DB)
+make eval-live    # real pgvector retrieval (needs `make docker-up` + embedding key)
+make check        # lint + typecheck + 68 unit tests (CI parity)
+```
+
+> Windows: if `make` isn't installed, use the `.venv/Scripts/python …` form above.
+
 ## Highlights
 
 - **FastAPI** backend — no LangChain/LlamaIndex orchestration on the critical path.

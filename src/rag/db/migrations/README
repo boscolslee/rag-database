@@ -1,0 +1,7 @@
+# Alembic migrations live here.
+#
+# Create a new migration:  make migrate-new m="describe change"
+# Apply to latest:         make migrate
+#
+# Migration filenames are timestamped + slugified (see alembic.ini file_template).
+# DO NOT hand-edit generated revisions unless you know why.

@@ -11,6 +11,11 @@ from __future__ import annotations
 from celery import Celery
 
 from rag.config import settings
+from rag.core.compat import ensure_compat_event_loop
+
+# psycopg async needs the SelectorEventLoop on Windows; set it before any
+# task runs (tasks call asyncio.run over the async DB engine).
+ensure_compat_event_loop()
 
 app = Celery(
     "rag",

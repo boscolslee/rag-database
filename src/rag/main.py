@@ -20,6 +20,7 @@ from fastapi.responses import JSONResponse
 
 from rag.api.routes import documents, feedback, health, query
 from rag.config import settings
+from rag.core.compat import ensure_compat_event_loop
 from rag.core.exceptions import RagError
 from rag.core.logging import configure_logging, get_logger
 
@@ -28,9 +29,11 @@ from rag.core.logging import configure_logging, get_logger
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Startup/shutdown hooks.
 
-    Startup: configure logging, eager-init the DB engine, warm Pinecone.
-    Shutdown: dispose engine, close HTTP clients.
+    Startup: ensure a psycopg-compatible event loop, configure logging, and
+    eager-init the DB engine so misconfiguration fails fast at boot.
+    Shutdown: dispose the engine.
     """
+    ensure_compat_event_loop()
     configure_logging()
     log = get_logger("rag.startup")
     log.info("startup", environment=settings.environment.value, app=settings.app_name)
@@ -39,6 +42,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Real client construction lives in each module's factory.
     yield
 
+    from rag.db.session import dispose_engine
+
+    await dispose_engine()
     log.info("shutdown")
 
 

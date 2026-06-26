@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from rag.retrieve.filters import acl_overlap_sql, caller_acl_tags, is_admin
+from rag.retrieve.filters import acl_clause, caller_acl_tags, is_admin
 from rag.retrieve.reranker import Reranker
 from rag.retrieve.store import PgVectorStore, SearchHit
 
@@ -16,7 +16,7 @@ __all__ = [
     "PgVectorStore",
     "SearchHit",
     "Reranker",
-    "acl_overlap_sql",
+    "acl_clause",
     "caller_acl_tags",
     "is_admin",
     "get_store",

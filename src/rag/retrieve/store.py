@@ -14,18 +14,18 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, cast
+from typing import Any
 from uuid import UUID
 
-from sqlalchemy import delete, false, func, select, true
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.sql.elements import ColumnElement
 
 from rag.config import settings
 from rag.core.security import Caller
 from rag.db.models import Chunk as ChunkModel
 from rag.db.models import Document
+from rag.retrieve.filters import acl_clause
 
 # RRF constant; standard value from the original TREC paper.
 RRF_K = 60
@@ -99,7 +99,7 @@ class PgVectorStore:
         reciprocal rank fusion (``1 / (RRF_K + rank)`` summed per chunk).
         """
         limit = top_k or self._top_k
-        acl = _acl_clause(caller)
+        acl = acl_clause(caller)
 
         # Dense leg: cosine distance via the HNSW index.
         dist = ChunkModel.embedding.cosine_distance(query_vector)
@@ -145,20 +145,6 @@ class PgVectorStore:
     async def delete_by_document(self, db: AsyncSession, document_id: str) -> None:
         """Delete all chunks (and thus vectors) for a document."""
         await db.execute(delete(ChunkModel).where(ChunkModel.document_id == UUID(document_id)))
-
-
-def _acl_clause(caller: Caller) -> ColumnElement[bool]:
-    """Build the row-level access-control expression on ``Document.acl_tags``.
-
-    admin → ``TRUE`` (no restriction); no tags → ``FALSE`` (deny all); otherwise
-    the array overlap ``Document.acl_tags && caller_tags``.
-    """
-    if caller.is_admin:
-        return true()
-    tags = list(caller.acl_tags)
-    if not tags:
-        return false()
-    return cast(ColumnElement[bool], Document.acl_tags.overlap(tags))
 
 
 def _rrf(

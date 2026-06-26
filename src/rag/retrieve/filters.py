@@ -7,15 +7,19 @@ control is a plain SQL array overlap rather than a metadata filter. The rule is:
         "all" in caller.acl_tags                       (admin bypass)
         OR Document.acl_tags && caller.acl_tags ≠ ∅     (tag overlap)
 
-``acl_overlap_sql`` returns the SQL fragment + bind params used inside the
-retrieval query's WHERE clause (see :mod:`rag.retrieve.store`).
+:func:`acl_clause` returns the SQLAlchemy expression injected into each leg of
+the hybrid-search query (see :mod:`rag.retrieve.store`).
 """
 
 from __future__ import annotations
 
-from typing import Any
+from typing import cast
+
+from sqlalchemy import false, true
+from sqlalchemy.sql.elements import ColumnElement
 
 from rag.core.security import Caller
+from rag.db.models import Document
 
 
 def caller_acl_tags(caller: Caller) -> list[str]:
@@ -28,22 +32,15 @@ def is_admin(caller: Caller) -> bool:
     return "all" in caller.acl_tags
 
 
-def acl_overlap_sql(caller: Caller, document_column: str = "acl_tags") -> tuple[str, list[Any]]:
-    """Build the SQL fragment enforcing row-level access control.
+def acl_clause(caller: Caller) -> ColumnElement[bool]:
+    """Build the row-level access-control expression on ``Document.acl_tags``.
 
-    Returns ``(fragment, params)`` where ``fragment`` is intended for a query's
-    WHERE clause (referencing the document's ACL array column) and ``params``
-    are the bound values in order.
-
-    * admin → ``TRUE`` (no restriction)
-    * no tags → ``FALSE`` (deny all)
-    * otherwise → ``document_column && :caller_tags`` (array overlap)
-
-    TODO(phase-retrieval): the store injects this into the hybrid-search query.
+    admin → ``TRUE`` (no restriction); no tags → ``FALSE`` (deny all); otherwise
+    the array overlap ``Document.acl_tags && caller_tags``.
     """
     if is_admin(caller):
-        return "TRUE", []
+        return true()
     tags = caller_acl_tags(caller)
     if not tags:
-        return "FALSE", []
-    return f"{document_column} && :caller_tags", [tags]
+        return false()
+    return cast(ColumnElement[bool], Document.acl_tags.overlap(tags))

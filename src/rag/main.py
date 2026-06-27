@@ -14,11 +14,16 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from importlib.metadata import version as _pkg_version
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.middleware import SlowAPIMiddleware
 
+from rag.api.limiter import limiter
 from rag.api.routes import demo, documents, feedback, health, query
 from rag.config import settings
 from rag.core.compat import ensure_compat_event_loop
@@ -57,11 +62,16 @@ def create_app() -> FastAPI:
             "Retrieval-Augmented Generation over mixed enterprise data, with "
             "hybrid retrieval, automated evaluation, and a user feedback loop."
         ),
-        version="0.1.0",
+        version=_pkg_version("rag-database"),
         docs_url="/docs",
         redoc_url="/redoc",
         lifespan=lifespan,
     )
+
+    # Rate limiting — disabled by default; enable via RATE_LIMIT_ENABLED=true.
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
+    app.add_middleware(SlowAPIMiddleware)
 
     _register_exception_handlers(app)
     _register_routes(app)

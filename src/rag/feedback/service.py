@@ -10,9 +10,9 @@ from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from rag.core.exceptions import ValidationError
+from rag.core.exceptions import NotFoundError, ValidationError
 from rag.core.logging import get_logger
-from rag.db.models import Feedback
+from rag.db.models import Feedback, Query
 from rag.feedback.store import create_feedback as _create
 from rag.feedback.store import list_feedback_by_user
 
@@ -29,13 +29,18 @@ async def submit_feedback(
 ) -> Feedback:
     """Validate + persist feedback.
 
-    TODO(phase-feedback):
-        1. rating must be 'up' or 'down' (else ValidationError).
-        2. query must exist (else NotFoundError).
-        3. delegate to feedback.store.create_feedback.
+    1. rating must be 'up' or 'down' (else ValidationError).
+    2. query must exist (else NotFoundError).
+    3. delegate to feedback.store.create_feedback.
     """
     if rating not in ("up", "down"):
         raise ValidationError(f"Invalid rating: {rating}")
+
+    # Verify the query exists before attaching feedback to it.
+    row = await db.get(Query, query_id)
+    if row is None:
+        raise NotFoundError(f"Query {query_id} not found")
+
     log.info("feedback.submit", query_id=str(query_id), rating=rating)
     return await _create(db, query_id=query_id, user_id=user_id, rating=rating, comment=comment)
 

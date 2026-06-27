@@ -1,0 +1,66 @@
+# ─────────────────────────────────────────────────────────────
+# Production-Grade RAG System — .dockerignore
+# Everything that shouldn't be copied into the Docker image.
+# ─────────────────────────────────────────────────────────────
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Testing & coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Claude / IDE
+.claude/
+.idea/
+.vscode/
+*.swp
+
+# Secrets & env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Docs
+site/
+_build/
+
+# Project data (except golden eval set — already in Dockerfile COPY)
+data/*
+!data/eval/golden/
+
+# Celery runtime
+celerybeat-schedule
+celerybeat.pid
+
+# Docker
+docker-compose.override.yml
+.dockerignore

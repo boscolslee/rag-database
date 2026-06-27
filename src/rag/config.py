@@ -104,6 +104,10 @@ class Settings(BaseSettings):
     eval_recall_k: int = 5
     eval_recall_threshold: float = 0.7
 
+    # ── Rate limiting ──
+    rate_limit_enabled: bool = False
+    rate_limit_default: str = "100/minute"
+
     # ── Access control (local-dev stub) ──
     dev_user_id: str = "dev@local"
     dev_acl_tags: str = "all"

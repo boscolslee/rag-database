@@ -49,6 +49,8 @@ dependencies = [
     "python-docx>=1.1,<2",
     "beautifulsoup4>=4.12,<5",
     "markdownify>=0.13,<1",
+    # ── Rate limiting ──
+    "slowapi>=0.1,<1",
     # ── Observability ──
     "structlog>=24.1,<25",
     "tenacity>=8.4,<10",              # retries for flaky network calls

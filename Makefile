@@ -3,7 +3,8 @@
 
 .DEFAULT_GOAL := help
 .PHONY: help install dev worker test lint format typecheck check \
-        eval eval-live eval-judge migrate docker-up docker-down clean
+        eval eval-live eval-judge migrate docker-up docker-down \
+        docker-build release clean
 
 PYTHON ?= python
 VENV   ?= .venv
@@ -79,3 +80,13 @@ docker-down:  ## Stop Postgres + Redis
 clean:  ## Remove caches, build artifacts, venv
 	rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage htmlcov build dist *.egg-info
 	find . -type d -name __pycache__ -exec rm -rf {} +
+
+docker-build:  ## Build the production Docker image
+	docker build -t rag-database:0.1.0 .
+
+release: check docker-build  ## Full release checklist — lint, typecheck, test, build
+	@echo ""
+	@echo "================================================"
+	@echo "  All checks passed. Ready to tag v0.1.0."
+	@echo "  Run: git tag v0.1.0 && git push origin v0.1.0"
+	@echo "================================================"

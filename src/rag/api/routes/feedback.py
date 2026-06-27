@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from rag.api.schemas import FeedbackCreate, FeedbackResponse
 from rag.core.security import Caller
 from rag.deps import CurrentCaller, DBSession
+from rag.feedback import get_user_feedback, submit_feedback
 
 router = APIRouter()
 
@@ -24,11 +25,17 @@ async def create_feedback(
 ) -> FeedbackResponse:
     """Record explicit feedback against a prior query.
 
-    TODO(phase-feedback): persist (query_id, rating, comment, caller.user_id).
-    The nightly feedback-mining task will later surface downvoted answers as
-    candidate golden-set items.
+    The nightly feedback-mining task surfaces downvoted answers as candidate
+    golden-set items.
     """
-    raise NotImplementedError("Phase 4: persist feedback row")
+    row = await submit_feedback(
+        db,
+        query_id=payload.query_id,
+        user_id=caller.user_id,
+        rating=payload.rating.value,
+        comment=payload.comment,
+    )
+    return FeedbackResponse.model_validate(row)
 
 
 @router.get("/mine", response_model=list[FeedbackResponse])
@@ -37,4 +44,5 @@ async def list_my_feedback(
     caller: Caller = CurrentCaller,
 ) -> list[FeedbackResponse]:
     """List feedback submitted by the current caller."""
-    raise NotImplementedError("Phase 4: select feedback by user_id")
+    rows = await get_user_feedback(db, caller.user_id)
+    return [FeedbackResponse.model_validate(r) for r in rows]

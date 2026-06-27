@@ -1,0 +1,97 @@
+# Production stack — full RAG system in containers.
+#
+# Start:  docker compose -f docker-compose.prod.yml up -d
+# Stop:   docker compose -f docker-compose.prod.yml down
+#
+# Prerequisites:
+#   1. Copy .env.example to .env and fill in secrets.
+#   2. Build the image:  make docker-build  (or docker compose -f docker-compose.prod.yml build)
+
+services:
+  # ── API server ──────────────────────────────────────────────────
+  api:
+    image: rag-database:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rag-api
+    env_file: .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ── Celery worker (ingestion) ────────────────────────────────────
+  worker:
+    image: rag-database:0.1.0
+    container_name: rag-worker
+    env_file: .env
+    command: celery -A rag.workers.celery_app worker -l info --concurrency=2
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── Celery beat (nightly feedback mining) ────────────────────────
+  beat:
+    image: rag-database:0.1.0
+    container_name: rag-beat
+    env_file: .env
+    command: celery -A rag.workers.celery_app beat -l info
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── Postgres with pgvector ──────────────────────────────────────
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rag-postgres
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag
+      POSTGRES_DB: rag
+    ports:
+      - "5432:5432"
+    volumes:
+      - rag_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d rag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Redis ───────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: rag-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - rag_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  rag_pgdata:
+  rag_redisdata:
